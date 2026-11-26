@@ -1,70 +1,11 @@
-<div align="center">
-  <h1>Hi there, I'm Alperen Koroglu 👋</h1>
-  <p><b>Computer Engineering Student | Game & Web Developer | AI Agents & Systems Enthusiast</b></p>
-
-  <p>
-    <a href="https://linkedin.com/in/alperen-köroğlu"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
-    
-  </p>
-</div>
-
----
-
-### 🚀 About Me
-
-I am a **Computer Engineering student** passionate about building interactive digital experiences, performant backend systems, and pushing the boundaries of software engineering through autonomous **AI Agents & LLM-driven tooling**.
-
-Currently, I focus on:
-- 🤖 **Autonomous AI Agents & Next-Gen Tooling:** Deeply exploring agentic workflows, multi-file reasoning, and automated coding pipelines using advanced IDEs and CLI agents like **Cursor**, **Claude Code**, and **Antigravity IDE**.
-- 🎮 **Game Development & Interactive Systems:** Designing 2D/3D web and desktop applications using frameworks like Phaser and Tauri, alongside modern frontend architectures.
-- 🧠 **Machine Learning & Research:** Developing deep learning pipelines (PyTorch, MONAI) focused on computer vision, medical image segmentation, and experimental models.
-- ⚡ **Backend & System Environments:** Crafting clean, scalable REST APIs with Python (FastAPI), while working natively across Linux, WSL2, and Docker containerized environments.
-
-*(I am currently refactoring, structuring, and preparing my active projects to be published here soon. Stay tuned!)*
-
----
-
-### 🛠️ Tech Stack, Agents & Tooling
-
-#### 💻 Languages & Core
-<p>
-  <img src="https://skillicons.dev/icons?i=c,cpp,cs,java,python,ts,js,html,css,bash" alt="Programming Languages" />
+<p align="center">
+  <img src="assets/header.svg" width="100%" alt="Alperen Köroğlu: computer engineering student, into game development, AI code agents, cybersecurity, embedded systems, Linux and deep learning. A Nordic warrior shouts a sleeping frost dragon awake; it flies off, he lights a fire, and the dragon comes back to sleep beside it with him.">
 </p>
 
-* **Core & Systems:** `C`, `C++`, `C#`, `Java`
-* **Scripting & AI / Data:** `Python`, `Bash / Shell`
-* **Web & Full-Stack:** `TypeScript`, `JavaScript`, `HTML5`, `CSS3`
-
-#### AI Agents, Workflows & Modern IDEs
-<p>
-  <img src="https://img.shields.io/badge/Cursor-000000?style=for-the-badge&logo=cursor&logoColor=white" alt="Cursor" />
-  <img src="https://img.shields.io/badge/Claude_Code-D97706?style=for-the-badge&logo=anthropic&logoColor=white" alt="Claude Code" />
-  <img src="https://img.shields.io/badge/Antigravity_IDE-4B32C3?style=for-the-badge&logoColor=white" alt="Antigravity" />
-  <img src="https://img.shields.io/badge/AI_Agentic_Workflows-0EA5E9?style=for-the-badge&logo=openai&logoColor=white" alt="Agentic Workflows" />
+<p align="center">
+  <img src="assets/sheet.svg" width="100%" alt="Computer engineering student who likes to know why things work, from the chip up. Character sheet. Class: computer engineering student. Alignment: chaotic curious. Main quests: game development, AI code agents, cybersecurity. Side quests: embedded systems, deep learning, Linux. Skills: C, C++, C#, Java, Python (beginner to intermediate, levelling up).">
 </p>
 
-#### 📦 Frameworks, Libraries & Engines
-<p>
-  <img src="https://skillicons.dev/icons?i=react,nextjs,vue,tailwind,bootstrap,redux,fastapi,express,nodejs,django,flask,spring,dotnet,pytorch,tensorflow,opencv,threejs,tauri,electron" alt="Frameworks and Libraries" />
+<p align="center">
+  <a href="https://linkedin.com/in/alperen-köroğlu"><img src="assets/linkedin.svg" height="44" alt="LinkedIn"></a>
 </p>
-
-* **Frontend & UI:** `React`, `Next.js`, `Vue.js`, `Tailwind CSS`, `Bootstrap`, `Redux`, `Framer Motion`
-* **Backend & API:** `FastAPI`, `Node.js`, `Express.js`, `Django`, `Flask`, `Spring Boot`, `.NET / ASP.NET Core`
-* **AI, Machine Learning & Vision:** `PyTorch`, `TensorFlow`, `OpenCV`, `MONAI`, `Scikit-Learn`, `Pandas`, `NumPy`
-* **Game, Graphics & Desktop:** `Phaser.js`, `Tauri`, `Electron`, `Three.js`, `Web Audio API`
-
-#### Platforms, Environments & System Tools
-<p>
-  <img src="https://skillicons.dev/icons?i=docker,linux,git,github,tauri,vite,sqlite" alt="Tools" />
-</p>
-
----
-
-### 🎯 Current Focus & Exploration
-- 🦾 Architecting autonomous agent pipelines to streamline codebase refactoring, testing, and system scaffolding.
-- 🔬 Refining deep learning models for high-dimensional dataset segmentation and feature extraction.
-- 🕹️ Experimenting with low-overhead desktop runtimes and modular game engines.
-
----
-
-
