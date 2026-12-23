@@ -1,11 +1,24 @@
 <p align="center">
-  <img src="assets/header.svg" width="100%" alt="Alperen Köroğlu: computer engineering student, into game development, AI code agents, cybersecurity, embedded systems, Linux and deep learning. A Nordic warrior shouts a sleeping frost dragon awake; it flies off, he lights a fire, and the dragon comes back to sleep beside it with him.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/header-still.png">
+    <img src="assets/header.webp" width="840" alt="Alperen Köroğlu: computer engineering student, into game development, AI code agents, cybersecurity, embedded systems, Linux and deep learning. Pixel art: under two moons and northern lights, a Nordic warrior looking for a warm fire clears a snowy hill with a Shout. The hill is a dragon called Segfault. It roars and flies off past the moon, the warrior's flint is damp, and the dragon comes back, lights the campfire and falls asleep beside him.">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="assets/sheet.svg" width="100%" alt="Computer engineering student who likes to know why things work, from the chip up. Character sheet. Class: computer engineering student. Alignment: chaotic curious. Main quests: game development, AI code agents, cybersecurity. Side quests: embedded systems, deep learning, Linux. Skills: C, C++, C#, Java, Python (beginner to intermediate, levelling up).">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/skills-still.png">
+    <img src="assets/skills.webp" width="840" alt="Skills, drawn as constellations. Main quests: game development, AI code agents, cybersecurity. Side quests: embedded systems, deep learning, Linux.">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://linkedin.com/in/alperen-köroğlu"><img src="assets/linkedin.svg" height="44" alt="LinkedIn"></a>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/sheet-still.png">
+    <img src="assets/sheet.webp" width="840" alt="Character sheet. Class: computer engineering student. Alignment: chaotic curious. Trait: likes to know why things work, from the chip up. Inventory: C, an iron dagger that is small, sharp and trusts you completely; C++, a double-bitted axe that cuts both ways; C#, a lute tuned a half step above C; Java, a mug of dark brew that restores stamina once it has warmed up; Python, a serpent staff that bites when you miscount the spaces. All items: beginner to intermediate, levelling up.">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://linkedin.com/in/alperen-köroğlu"><img src="assets/linkedin.png" width="322" alt="Talk to Alperen on LinkedIn"></a>
 </p>
