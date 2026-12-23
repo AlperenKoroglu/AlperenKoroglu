@@ -130,9 +130,9 @@ def horizon():
         img[top] = c(edge)
         if line is a:
             q = dict(D.alert(), head=np.array((-.86, .42, .2)))
-            for cl, k, x, y in ((D.build(q), .36, 288, int(line[288]) + 2), (K.build(K.look_up()), .40, 254, int(line[254]) + 1)):
+            for cl, k, x, y in ((D.build(q), .36, 288, int(line[288]) + 2), (K.build(K.look_up(), tiny=True), .40, 254, int(line[254]) + 1)):
                 cl.parts = [(p * k, n, m, t, d) for p, n, m, t, d in cl.parts]
-                m, rgb, _ = cl.render(W, H, x, y, D.MATERIALS if x == 288 else K.MATERIALS, [((.2, 1, .1), .6)], outline=False, ambient=.1)
+                m, rgb, _ = cl.render(W, H, x, y, D.MATERIALS if x == 288 else K.WORN, [((.2, 1, .1), .6)], outline=False, ambient=.1)
                 up = m & ~np.roll(m, 1, 0)
                 img[m] = c("#0b1530")
                 img[up] = c("#3d6496")

@@ -215,6 +215,28 @@ def warrior_at(t):
     return K.mix(K.startled(), K.sit(br, smooth(t, 30.0, 30.8), drowsy, shut=t > 33.2), smooth(t, 29.0, 29.7))
 
 
+def burning_eyes(img, m, rgb, p, x, t):
+    """Fire torn from the corners of his eyes, as on the character sheet; more of it when he shouts."""
+    if p["shut"]:
+        return
+    ember = m & (rgb[..., 0] > 240) & (rgb[..., 1] > 110) & (rgb[..., 2] < 200)
+    beat = int(t * FPS)
+    for e, side, long in zip(K.eyes(p), (-1, 1), (7, 4)):
+        ex, ey = x + e[0], GK - e[1] * np.cos(.14) + e[2] * np.sin(.14)
+        a, b = int(round(ey)), int(round(ex))
+        if not (3 < b < W - 4 and ember[a - 2:a + 3, b - 2:b + 3].any()):
+            continue                                                             # his arm or a horn is in the way
+        rng = np.random.default_rng(beat * 2 + (side > 0))
+        n = int(round(long * (1 + .9 * p["mouth"]) + rng.integers(-1, 2)))
+        lift = 0.0
+        for k in range(1, n + 1):
+            lift += .35 + .9 * k / n * rng.random() + .25 * p["mouth"]
+            q = k / n
+            blend(img, [ey - lift], [ex + side * (1 + k)], FIRE[4 if q < .3 else 3 if q < .65 else 2], 1.0 if q < .8 else .7)
+        if rng.random() < .55:                                                   # a spark that got away
+            blend(img, [ey - lift - rng.integers(2, 6)], [ex + side * (n + rng.integers(0, 4))], FIRE[3], .9)
+
+
 TAPS = (22.0, 22.45, 22.9, 23.9, 24.25, 24.6)
 STEPS = [(-26 + 130 * k / 8 + 3, i % 2) for i, k in enumerate(np.linspace(.3, 7.9, 9))]
 
@@ -467,6 +489,7 @@ def frame(t):
     loc = [((q[0][0] - wx, q[0][1], q[0][2]), q[1], q[2]) for q in fires_w]
     m, rgb, _ = K.draw(wp, wx, GK, W, H, loc)
     img[m] = rgb[m]
+    burning_eyes(img, m, rgb, wp, wx, t)
     if tp > 0:
         flame(img, wx + tip[0], GK - tip[1] + 3, 5.4, 11, t, 5, lean=-.32 if t < 6.4 else -.14, power=tp)
         embers(img, t, wx + tip[0], GK - tip[1] - 6, 2, 22, 9, 2)
