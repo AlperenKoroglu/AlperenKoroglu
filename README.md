@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/header-still.png">
-    <img src="assets/header.webp" width="840" alt="Alperen Köroğlu: computer engineering student, into game development, AI code agents, cybersecurity, embedded systems, Linux and deep learning. Pixel art: under two moons and northern lights, a Nordic warrior looking for a warm fire clears a snowy hill with a Shout. The hill is a dragon called Segfault. It roars and flies off past the moon, the warrior's flint is damp, and the dragon comes back, lights the campfire and falls asleep beside him.">
+    <img src="assets/header.webp" width="840" alt="Alperen Köroğlu: computer engineering student, into game development, AI code agents, cybersecurity, embedded systems, Linux and deep learning. Pixel art: under two moons and northern lights, a Nordic warrior looking for a warm fire clears a snowy hill with a Shout. The hill is a great white dragon called Segfault. It roars and flies off past the moon, the warrior's flint is damp, and the dragon comes back, lights the campfire and falls asleep beside him.">
   </picture>
 </p>
 

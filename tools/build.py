@@ -34,7 +34,7 @@ def main():
         print("drawn", frames.shape, round(time.time() - t0, 1), "s", flush=True)
     frames = np.load(ROOT / "build" / f"{name}.npy")
     pal, idx = encode.index(frames, 256)
-    idx = encode.settle(pal, idx)
+    idx = encode.settle(pal, idx, getattr(mod, "LEAST", 40))
     out = ROOT / "assets" / f"{name}.webp"
     encode.write(out, pal, idx, round(1000 / mod.FPS))
     encode.still(ROOT / "assets" / f"{name}-still.png", pal, idx[mod.STILL])

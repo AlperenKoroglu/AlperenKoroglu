@@ -9,27 +9,30 @@ from engine import Cloud, c, curve, lerp, noise, ramp, rot_y, smooth, unit
 
 BODY, BELLY, SKIN, HORN, SNOW_M, MOUTH, EYE, CLAW, LID = range(9)
 MATERIALS = [
-    dict(cool=ramp("#101a33 #1a2b4d #28446c #3b638b #5787a8 #85b3c6"), warm=ramp("#25162e #4c2536 #83413a #bd6b43 #e9a258 #ffd98f")),
-    dict(cool=ramp("#27304f #43547a #6880a0 #95b0c2 #c2d6da #e8f2ec"), warm=ramp("#3a1f38 #6e3a40 #a96448 #dc9a5c #f9cd86 #fff0bf")),
-    dict(cool=ramp("#1b1534 #2f2150 #48316c #674784 #8b689c #b594b4"), warm=ramp("#2f1330 #5f1f38 #993739 #d25d3b #f39248 #ffcb74")),
-    dict(cool=ramp("#3b3d58 #62667e #8f94a0 #bcbfba #e3e0cd #fbf7e4"), warm=ramp("#46293c #7c4c43 #b5804f #e3b26a #fbd994 #fff4cf"), weight=1.5),
-    dict(cool=ramp("#31537d #446f9a #6190b7 #86b2d0 #b0d3e5 #e6f5fa"), warm=ramp("#5b3350 #96554f #cf8250 #f0b066 #fdd690 #fff2c4")),
-    dict(cool=ramp("#250e22 #44162c #6e2236 #9c3543 #c25458 #dd8078"), warm=ramp("#3b1020 #6e1a22 #aa2f26 #dc5a2c #ff9a45 #ffd27a")),
-    dict(cool=ramp("#ffb22e #ffb22e #ffb22e #ffc84a #ffc84a #ffe07a"), warm=ramp("#ffb22e #ffb22e #ffb22e #ffc84a #ffc84a #ffe07a"), weight=6, glow=True),
-    dict(cool=ramp("#0d1226 #1a2240 #2d3a5c #4a5c7c #7389a0 #a9bcc4"), warm=ramp("#1e1226 #40203a #704038 #aa6c46 #dfa45e #ffd792"), weight=1.4),
-    dict(cool=ramp("#0c1428 #0c1428 #132040 #132040 #1a2b4d #1a2b4d"), warm=ramp("#1d1024 #1d1024 #2c1528 #2c1528 #3c1c2c #3c1c2c"), weight=3),
+    dict(cool=ramp("#33456f #6483b0 #9dbbd9 #cfe3f2 #f1f9fe #ffffff"), warm=ramp("#54304d #a35d55 #df955c #ffcb8a #ffecc4 #fffcf0")),
+    dict(cool=ramp("#3a4673 #6e80ae #a3b6d6 #cddcee #ebf3fb #ffffff"), warm=ramp("#5a3450 #a96455 #e39d62 #ffd193 #fff0cc #fffdf4")),
+    dict(cool=ramp("#6d90c2 #8bafd6 #aacbe8 #c8e0f3 #e4f2fb #fbfeff"), warm=ramp("#4c2a4c #97504f #d98a55 #ffc07c #ffe4b4 #fff8e4")),
+    dict(cool=ramp("#6a6484 #a0959c #d0c2a6 #ecdfb9 #faf2d6 #fffef4"), warm=ramp("#5b3340 #9f6844 #d9a052 #ffd07a #ffe9b0 #fffbe6"), weight=1.5),
+    dict(cool=ramp("#22395f #2f507a #416a95 #5987ae #78a5c7 #a2c9df"), warm=ramp("#4b2c4a #8a4c4b #c4774c #e8a560 #fbcb88 #fff0c0")),
+    dict(cool=ramp("#2b1430 #571e42 #8c2f50 #c04f62 #e07e80 #f6b5ab"), warm=ramp("#3b1020 #6e1a22 #aa2f26 #dc5a2c #ff9a45 #ffd27a")),
+    dict(cool=ramp("#22b8ff #22b8ff #22b8ff #38d0ff #38d0ff #5fe6ff"), warm=ramp("#35c4ff #35c4ff #35c4ff #63dcff #63dcff #b4f4ff"), weight=6, glow=True),
+    dict(cool=ramp("#24345c #44608f #7596bf #a9c6e0 #d5e7f4 #f6fcff"), warm=ramp("#46284a #8a4c50 #cc8354 #f6b874 #ffe0ac #fff8e2"), weight=1.4),
+    dict(cool=ramp("#131d3a #131d3a #1b2a50 #1b2a50 #24386a #24386a"), warm=ramp("#2c1530 #2c1530 #3e1d34 #3e1d34 #522a3a #522a3a"), weight=3),
 ]
 
 V = lambda *a: np.array(a, float)
 
 # spine: tail tip ... hips ... shoulders ... skull
-SPINE_R = [0.8, 2.1, 3.7, 5.6, 8.4, 12.4, 14.0, 13.2, 9.4, 7.3, 6.1, 5.4]
+SPINE_R = [0.8, 2.1, 3.7, 5.6, 8.4, 12.2, 14.2, 14.6, 10.4, 7.9, 6.4, 5.5]
+SPAN = 1.24     # how much wider the wings are than the bones they were first drawn on
 
 
 def wing_spread(inner, outer, sweep=0.0, reach=1.0):
     """Joints of an open wing as (outward, up, back). Angles in radians, 0 is level."""
+    reach = reach * SPAN
+
     def on(a, o, b):
-        return V(np.cos(a) * o, np.sin(a) * o, b)
+        return V(np.cos(a) * o, np.sin(a) * o, b * SPAN)
     e = on(inner, 25 * reach, -3 + 12 * sweep)
     w = e + on(outer, 27 * reach, -9 + 22 * sweep)
     k = lambda o, b, more=0: w + on(outer + more, o * reach, b)
@@ -154,9 +157,9 @@ def build(p, tongue=0.0):
         belly = down > 0.50 - 0.25 * smooth(s, 0.15, 0.35)
         row = np.floor(s * length / 3.0)
         cell = (a * 5.4 + (row % 2) * 0.5) % 1
-        scale = 0.10 * (((s * length / 3.0) % 1) - 0.5) + 0.07 * (np.abs(cell - 0.5) * 2 - 0.5)
-        stripe = -0.13 * (noise(s * 34, np.sin(a) * 1.3 + 4, 3) > 0.58) * (np.sin(a) > 0.1)
-        return np.where(belly, BELLY, BODY), np.where(belly, np.where(plates < 0.34, -0.26, 0.05), scale + stripe)
+        scale = 0.11 * (((s * length / 3.0) % 1) - 0.5) + 0.08 * (np.abs(cell - 0.5) * 2 - 0.5) - 0.10
+        stripe = -0.04 * (noise(s * 34, np.sin(a) * 1.3 + 4, 3) > 0.58) * (np.sin(a) > 0.1)
+        return np.where(belly, BELLY, BODY), np.where(belly, np.where(plates < 0.34, -0.24, 0.02), scale + stripe)
 
     cl.tube(sp, SPINE_R, BODY, flat=0.92, paint=hide)
     # the ridge of spines from skull to tail
@@ -167,13 +170,28 @@ def build(p, tongue=0.0):
         k = int(6 + i * 188 / (n - 1))
         s = k / 199
         up = unit(V(0, 1, 0) - tan[k] * tan[k][1])
-        tall = 2.2 + 6.0 * smooth(s, 0.62, 0.86) * (1 - 0.35 * smooth(s, 0.93, 1.0)) + 2.6 * np.exp(-((s - 0.45) / 0.14) ** 2)
+        crest = smooth(s, 0.60, 0.84) * (1 - 0.30 * smooth(s, 0.93, 1.0))
+        tall = 2.6 + 9.5 * crest + 3.4 * np.exp(-((s - 0.45) / 0.14) ** 2)
         base = line[k] + up * rad[k] * 0.82
-        cl.cone(base, base + up * tall - tan[k] * tall * 0.75, 1.0 + tall * 0.14, HORN if tall > 4.2 else CLAW)
-    # tail blade
-    t0, td = line[2], -tan[2]
-    for sgn in (1, -1):
-        cl.cone(t0, t0 + td * 7 + V(0, 4.5 * sgn, 1.5 * sgn), 1.5, HORN)
+        cl.cone(base, base + up * tall * .92 - tan[k] * tall * 0.95, 1.0 + tall * 0.13, CLAW)
+        if crest > .3:                      # the mane: longer, softer blades down both sides of the neck
+            for sgn in (1, -1):
+                side_v = unit(np.cross(tan[k], V(0, 1, 0))) * sgn
+                for lean, size in ((.95, .95), (.25, .75)):
+                    q = line[k] + (up * lean + side_v * 1.0) * rad[k] * .70
+                    tip = q + (up * lean * .55 + side_v * .55) * tall * size - tan[k] * tall * 1.25 * size
+                    cl.cone(q, tip, 1.35, CLAW, bend=up * tall * .10, tone=.05)
+    # tail fan: three blades with skin between them
+    t0, td = line[3], unit(-tan[3])
+    tu = unit(V(0, 1, 0) - td * td[1])
+    ribs = [t0 + td * 6 + tu * 11, t0 + td * 17 + tu * 6.5, t0 + td * 21, t0 + td * 16 - tu * 5.5, t0 + td * 6 - tu * 8.5]
+    for tip in ribs:
+        cl.tube([t0, lerp(t0, tip, .5) + tu * .4, tip], [1.3, .9, .2], CLAW)
+    for q0, q1 in zip(ribs, ribs[1:]):
+        u, v = np.linspace(0, 1, 70)[:, None], np.linspace(0, 1, 50)[None]
+        r = u * (1 - .30 * (4 * v * (1 - v)) ** .8)
+        g = t0 + (lerp(q0, q1, v[..., None]) - t0) * r[..., None]
+        cl.sheet(g, SKIN, -.10 + .16 * u + 0 * v)
 
     # head
     f, up, side = head_frame(p)
@@ -202,12 +220,18 @@ def build(p, tongue=0.0):
                 cl.cone(aj(d, 1.0, sd * (1.05 - d / 40)), aj(d + .3, 3.4, sd * (1.05 - d / 40)), 0.55, HORN, tone=0.3)
         cl.tube([aj(2, 1.6), aj(8, 2.2), aj(13, 2.9)], [1.3, 1.2, .5], MOUTH, paint=lambda s, a: (MOUTH, 0.35))
     for sd in (1, -1):                                                         # horns and brows
-        cl.tube([ah(-1, 4.2, 2.6 * sd), ah(-7, 7.6, 4.4 * sd), ah(-15, 9.6, 5.4 * sd), ah(-22, 14.6, 4.6 * sd)],
-                [2.3, 1.9, 1.2, .25], HORN, paint=lambda s, a: (HORN, -0.18 * ((s * 9) % 1 < 0.35)))
-        cl.cone(ah(-2, 1.0, 4.2 * sd), ah(-11, 1.8, 7.5 * sd), 1.5, HORN)
-        cl.cone(ah(-1.5, -2.6, 3.6 * sd), ah(-8, -5.4, 6 * sd), 1.2, HORN)
+        ring = lambda n: (lambda s, a: (HORN, -0.16 * ((s * n) % 1 < 0.35)))
+        cl.tube([ah(0, 4.4, 2.4 * sd), ah(-7, 9.0, 4.6 * sd), ah(-17, 12.0, 6.4 * sd), ah(-27, 17.5, 6.6 * sd), ah(-33, 25.5, 4.8 * sd)],
+                [2.7, 2.3, 1.7, 1.0, .2], HORN, paint=ring(12))
+        cl.tube([ah(-2.5, 2.6, 4.0 * sd), ah(-10, 4.6, 7.4 * sd), ah(-18, 5.0, 9.4 * sd), ah(-25, 8.4, 9.0 * sd)],
+                [2.0, 1.6, 1.0, .2], HORN, paint=ring(8))
+        cl.tube([ah(-2, -0.6, 4.4 * sd), ah(-8, -1.6, 7.6 * sd), ah(-15, -1.0, 9.2 * sd)], [1.6, 1.2, .2], HORN)
+        cl.cone(ah(-1, -3.2, 3.6 * sd), ah(-8.5, -7.0, 6.4 * sd), 1.2, HORN)
+        cl.cone(ah(3.5, 5.0, 2.2 * sd), ah(-3.5, 10.5, 3.0 * sd), 1.4, HORN)
         cl.cone(ah(9.5, 3.8, 2.8 * sd), ah(3.6, 6.8, 3.6 * sd), 1.4, CLAW)
-        cl.ball(ah(6.6, 2.5, 3.9 * sd), 1.55, EYE if p["eye"] > 0.45 else LID, squash=(1.15, .9 if p["eye"] > .45 else .42, .8))
+        if p["eye"] > .45:
+            cl.ball(ah(6.9, 2.6, 3.5 * sd), 2.35, LID, squash=(1.35, .95, .8))
+        cl.ball(ah(6.5, 2.5, 4.5 * sd), 1.5, EYE if p["eye"] > 0.45 else LID, squash=(1.15, .9 if p["eye"] > .45 else .42, .8))
         cl.ball(ah(23, 1.6, 1.5 * sd), 0.75, LID)
 
     # legs
@@ -229,7 +253,7 @@ def build(p, tongue=0.0):
         at_body = J(w["b"])
         cl.tube([root - V(0, 2, 0), lerp(root, e, .5) + V(0, .8, 0), e], [5.0, 3.7, 2.7], BODY)
         cl.tube([e, lerp(e, wr, .5), wr], [2.8, 2.2, 2.0], BODY)
-        cl.cone(wr, wr + unit(wr - e) * 5 + V(-3, 2, 0), 1.3, HORN)
+        cl.cone(wr, wr + unit(wr - e) * 8 + V(-4, 3, 0), 1.7, HORN)
         rods = []
         for t in tips:
             bow = lerp(wr, t, .5) + unit(np.cross(t - wr, V(1, .2, .3))) * 0.0 + V(0, 0.05 * np.linalg.norm(t - wr), 0)
@@ -254,7 +278,9 @@ def build(p, tongue=0.0):
             sag = (4 * v * (1 - v)) * u * span * 0.10
             g = g + V(0, -1, 0) * sag[..., None]
             vein = -0.12 * (np.abs(((u * 2.2 + v * .7) * 2.3) % 1 - .5) > .43)
-            tone = -0.30 + 0.20 * u + 0.16 * (np.abs(v - .5) * 2) ** 3 + vein + 0.10 * (noise(u * 7, v * 3 + i, 8) - .5)
+            tone = -0.34 + 0.30 * u + 0.14 * (np.abs(v - .5) * 2) ** 3 + vein * .8
+            if sgn > 0:                       # the wing turned from the moon: its light comes through the skin
+                tone = tone + 0.22 + 0.36 * u + 0.10 * (noise(u * 7, v * 3 + i, 8) - .5)
             cl.sheet(g, SKIN, tone)
     # turn towards the viewer
     cl.transform(rot_y(p["yaw"]))
@@ -290,7 +316,7 @@ if __name__ == "__main__":
     poses = [sleeping(0, 0), sleeping(0, 1.0), alert(), roaring(), crouch(), flying(0), flying(.3), flying(.55), fire_breath()]
     for i, q in enumerate(poses):
         fly = 5 <= i <= 7
-        m, rgb, _ = draw(q, 125, 95 if fly else 150, 250, 170, [((-104, 14, 30), 70, 1.7)] if i in (0, 8) else ())
+        m, rgb, _ = draw(q, 125, 95 if fly else 150, 250, 170, [((-112, 14, 34), 80, 1.7)] if i in (0, 8) else ())
         y, x = (i // 3) * 170, (i % 3) * 250
         sheet[y:y + 170, x:x + 250][m] = rgb[m]
     print((time.time() - t0) / len(poses), "s per picture")

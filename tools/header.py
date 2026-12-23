@@ -17,13 +17,14 @@ import numpy as np
 import dragon as D
 import scenery as S
 import warrior as K
-from engine import H, ROOT, W, bayer, c, cinzel_mask, lerp, ramp, save, shift, smooth, text, text_mask
+from engine import H, ROOT, W, bayer, c, cinzel_mask, grow, lerp, ramp, save, shift, smooth, text, text_mask
 from fx import (FIRE, X, Y, blend, blizzard, burst, embers, flame, forged, puff, shadow, snow_caps, snowfall, stamp,
                 warm_ground)
 
 T, FPS = 36.0, 12
 N = int(T * FPS)
 STILL = 386   # both asleep by the fire
+LEAST = np.where(np.arange(H) < 150, 16, 40)   # keep the finest steps of the northern lights
 GD, GK, GF = 204, 206, 208   # ground lines: dragon, warrior, fire
 FIRE_X, DRAGON_X = 173, 301
 FUS, RO, DAH = 8.4, 8.95, 9.55
@@ -65,6 +66,48 @@ def breath_wave(t):
     return 1.1 * np.sin(2 * np.pi * t / 3.0)
 
 
+def way_out(t):
+    return path(t, (15.6, (DRAGON_X, GD)), (16.1, (DRAGON_X - 4, GD - 32)), (16.9, (262, 156)), (17.6, (176, 122)),
+                (18.3, (52, 84)), (19.0, (-130, 6)))
+
+
+def way_back(t):
+    return path(t, (23.8, (585, 92)), (24.7, (462, 106)), (25.5, (360, 158)), (26.1, (308, GD - 14)), (LANDS, (DRAGON_X, GD)),
+                (27.2, (DRAGON_X, GD)))
+
+
+def glitter(img, t):
+    """Ice crystals shaken from the wings; they hang in the air and turn as they fall."""
+    for start, end, way, seed in ((15.8, 18.6, way_out, 81), (23.9, 26.0, way_back, 82)):
+        if not start < t < end + 2.4:
+            continue
+        rng = np.random.default_rng(seed)
+        for i in range(int((end - start) * 60)):
+            t0 = start + i / 60
+            dx, dy, life, ph, vx = rng.uniform(-70, 95), rng.uniform(-40, 14), rng.uniform(.9, 2.3), rng.random() * 6.28, rng.normal(0, 7)
+            age = t - t0
+            if not 0 < age < life:
+                continue
+            x0, y0 = way(t0)
+            x, y = x0 + dx + vx * age, y0 - 26 + dy + 13 * age + 9 * age ** 2
+            k = np.sin(age * 11 + ph)
+            fade = 1.0 if age < life * .7 else .55
+            if k > -.2:
+                blend(img, [y], [x], c("#ffffff" if k > .3 else "#a9d8f4"), fade)
+            if k > .82:
+                blend(img, [y, y, y - 1, y + 1], [x - 1, x + 1, x, x], c("#8fd0f5"), fade * .8)
+
+
+def halo(img, mask, k):
+    """Moonlight caught around the white hide."""
+    edge = mask
+    for step, a in enumerate((.34, .24, .16, .10, .06)):
+        wide = grow(edge)
+        ring = wide & ~edge & ((step < 1) | (bayer(H, W, step, 2 * step) < .72 - .08 * step))
+        img[ring] = img[ring] * (1 - a * k) + c("#bfe6ff") * a * k
+        edge = wide
+
+
 def dragon_at(t):
     """-> (pose, x, y) or None while it is away."""
     snow = 1.0 if t < DAH + .05 else key(t, (DAH + .05, 1.0), (DAH + .45, 0.0), (31, 0.0), (35.5, .5))
@@ -85,15 +128,13 @@ def dragon_at(t):
         return D.mix(D.roaring(), D.crouch(), smooth(t, 15.0, 15.45)), DRAGON_X, GD
     if t < 19.0:
         ph = (t - 15.95) * 1.45
-        x, y = path(t, (15.6, (DRAGON_X, GD)), (16.1, (DRAGON_X - 4, GD - 32)), (16.9, (262, 150)), (17.6, (176, 104)),
-                    (18.3, (52, 60)), (19.0, (-130, 6)))
+        x, y = way_out(t)
         up = D.lifted(D.flying(ph, yaw=.45, pitch=key(t, (15.6, .45), (17.2, .30), (18.6, .12))), fly_up)
         return D.mix(D.crouch(), up, smooth(t, 15.55, 15.95)), x, y
     if t < 23.8:
         return None
     if t < 27.2:
-        x, y = path(t, (23.8, (585, 92)), (24.7, (462, 106)), (25.5, (360, 158)), (26.1, (308, GD - 14)), (LANDS, (DRAGON_X, GD)),
-                    (27.2, (DRAGON_X, GD)))
+        x, y = way_back(t)
         ph = (t - 25.2) * 1.5
         glide = 1 - smooth(t, 24.7, 25.2)
         legs = lerp(np.array(D.TUCK, float), np.array(D.REACH, float), smooth(t, 24.9, 25.8))
@@ -347,10 +388,10 @@ def ripple(img, t, t0, centre, speed, life, toward, strength=5.0, cone=1.15, col
 def frame(t):
     t = t % T
     u = t / T
-    calm = np.floor(t * FPS / 5 + .01) * 5 / FPS / T        # the sky moves more slowly than the story
+    calm = np.floor(t * FPS / 5 + .01) * 5 / FPS / T        # stars and mist move more slowly than the story
     img = S.sky().copy()
     S.draw_stars(img, calm)
-    S.aurora(img, calm)
+    S.aurora(img, u)                                        # the northern lights flow with every picture
     S.draw_moons(img)
     far_dragon(img, t)
     mask, land, tone = S.land()
@@ -411,7 +452,15 @@ def frame(t):
         p, dx, dy = dr
         loc = [((q[0][0] - dx, q[0][1] - (GD - dy) , q[0][2]), q[1], q[2]) for q in fires_d]
         m, rgb, _ = D.draw(p, dx, dy, W, H, loc)
+        proud = key(t, (11.2, 0.0), (13.4, 1.0), (28.6, 1.0), (30.4, 0.0))
+        if proud > 0:
+            halo(img, m, round(proud * 5) / 5)
         img[m] = rgb[m]
+        if p["eye"] > .5:                                   # the eye burns a cold blue
+            e = D.anchor(p, 8, 3, 5)
+            ex, ey = dx + e[0], dy - e[1] * np.cos(.17) + e[2] * np.sin(.17)
+            blend(img, [ey, ey, ey - 1, ey + 1], [ex - 2, ex + 2, ex, ex], c("#38d0ff"), .35)
+    glitter(img, t)
 
     firepit(img, t, fp, fl)
 

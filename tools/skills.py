@@ -136,9 +136,9 @@ def horizon():
                 up = m & ~np.roll(m, 1, 0)
                 img[m] = c("#0b1530")
                 img[up] = c("#3d6496")
-                eye = np.argwhere(m & (rgb[..., 0] > 200) & (rgb[..., 2] < 140))
-                if x == 288 and len(eye):
-                    img[tuple(eye[0])] = c("#ffc84a")
+                if x == 288:
+                    e = D.anchor(q, 8, 3, 5) * k
+                    img[int(round(y - e[1])), int(round(x + e[0]))] = c("#63dcff")
     return img
 
 

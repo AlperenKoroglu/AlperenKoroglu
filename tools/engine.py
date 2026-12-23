@@ -367,7 +367,9 @@ class Cloud:
         L = ambient * (0.55 + 0.45 * n[:, 1])
         for d, power in key:
             d = unit(np.asarray(d, float))
-            L = L + power * np.clip(n @ d, 0, 1)
+            facing_light = n @ d
+            L = L + power * np.clip(facing_light, 0, 1)
+            L = L + power * 0.62 * np.clip(-facing_light, 0, 1) * D[keep][idx]     # light shining through thin skin
         if rim is not None:
             d, power = rim
             graze = 1 - np.clip(n[:, 2] * ct + n[:, 1] * st, 0, 1)

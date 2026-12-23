@@ -70,6 +70,7 @@ def index(frames, n=256):
 def settle(pal, idx, least=40):
     """Leave a pixel alone while its new colour is too close to the shown one to be noticed."""
     rgb, out = pal.astype(int), idx.copy()
+    least = np.broadcast_to(np.reshape(least, (-1, 1)), idx.shape[1:])     # one number, or one per row
     for k in range(1, len(out)):
         small = np.abs(rgb[out[k]] - rgb[out[k - 1]]).sum(-1) < least
         out[k] = np.where(small, out[k - 1], out[k])
