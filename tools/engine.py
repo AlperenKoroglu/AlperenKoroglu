@@ -319,6 +319,41 @@ class Cloud:
         dv = np.gradient(g, axis=1)
         self.add(g, unit(np.cross(du, dv)), mat, np.broadcast_to(tone, g.shape[:2]).reshape(-1), True)
 
+    def loft(self, fn, size_u, size_v, mat, paint=None, keep=None, centre=(0, 0, 0), u=(0, 1), v=(0, 1)):
+        """Any surface fn(u, v) -> (x, y, z). Its normals are measured, so engraving catches the light."""
+        k = SS * 1.3 * DETAIL[0]
+        U, V_ = np.meshgrid(np.linspace(*u, int(size_u * k) + 4), np.linspace(*v, int(size_v * k) + 4), indexing="ij")
+        g = np.stack(np.broadcast_arrays(*fn(U, V_)), -1).astype(float)
+        n = unit(np.cross(np.gradient(g, axis=0), np.gradient(g, axis=1)))
+        if np.einsum("ijk,ijk->", n, g - np.asarray(centre, float)) < 0:
+            n = -n
+        mt, tn = (mat, 0.0) if paint is None else paint(U, V_)
+        mt, tn = np.broadcast_to(mt, U.shape).reshape(-1), np.broadcast_to(tn, U.shape).reshape(-1)
+        g, n = g.reshape(-1, 3), n.reshape(-1, 3)
+        if keep is not None:
+            sel = np.broadcast_to(keep(U, V_), U.shape).reshape(-1)
+            g, n, mt, tn = g[sel], n[sel], mt[sel], tn[sel]
+        self.add(g, n, mt.copy(), tn)
+
+    def tufts(self, base, nor, flow, length, mat, r=1.1, seed=0):
+        """Locks of fur: small bent, tapering strands, all at once."""
+        rng = np.random.default_rng(seed)
+        m = len(base)
+        length = np.broadcast_to(length, (m,)) * rng.uniform(.7, 1.25, m)
+        flow = unit(flow + rng.normal(0, .22, (m, 3)))
+        k = DETAIL[0]
+        s = np.linspace(0, 1, int(float(length.max()) * SS * 1.1 * k) + 4)
+        a = np.linspace(0, 2 * np.pi, int(2 * np.pi * r * SS * 1.1 * k) + 3, endpoint=False)
+        cen = base[:, None] + flow[:, None] * (s[None, :, None] * length[:, None, None]) \
+            + nor[:, None] * ((1.6 * s * (1 - s) + .25)[None, :, None] * length[:, None, None] * .42)
+        side = unit(np.cross(flow, nor))
+        up = np.cross(side, flow)
+        ring = side[:, None, None] * np.cos(a)[None, None, :, None] + up[:, None, None] * np.sin(a)[None, None, :, None]
+        rad = (r * (1 - s) ** .7)[None, :, None, None]
+        p = cen[:, :, None] + ring * rad
+        tone = rng.uniform(-.10, .10, m)[:, None, None] + (.24 * s - .12)[None, :, None]
+        self.add(p.reshape(-1, 3), np.broadcast_to(ring, p.shape).reshape(-1, 3), mat, np.broadcast_to(tone, p.shape[:3]).reshape(-1))
+
     def transform(self, rot=None, move=(0, 0, 0)):
         self.parts = [((p @ rot.T if rot is not None else p) + np.asarray(move, float),
                        n @ rot.T if rot is not None else n, m, t, d) for p, n, m, t, d in self.parts]

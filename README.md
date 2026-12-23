@@ -15,7 +15,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/sheet-still.png">
-    <img src="assets/sheet.webp" width="840" alt="Character sheet. Class: computer engineering student. Alignment: chaotic curious. Trait: likes to know why things work, from the chip up. Inventory: C, an iron dagger that is small, sharp and trusts you completely; C++, a double-bitted axe that cuts both ways; C#, a lute tuned a half step above C; Java, a mug of dark brew that restores stamina once it has warmed up; Python, a serpent staff that bites when you miscount the spaces. All items: beginner to intermediate, levelling up.">
+    <img src="assets/sheet.webp" width="840" alt="Character sheet. A warrior in a horned iron helm, eyes burning like embers, stands in a torchlit hall with a white dragon looking over his shoulder; he takes up each item in turn. Class: computer engineering student. Alignment: chaotic curious. Trait: likes to know why things work, from the chip up. Inventory: C, an iron dagger that is small, sharp and trusts you completely; C++, a double-bitted axe that cuts both ways; C#, a lute tuned a half step above C; Java, a mug of dark brew that restores stamina once it has warmed up; Python, a serpent staff that bites when you miscount the spaces. All items: beginner to intermediate, levelling up.">
   </picture>
 </p>
 

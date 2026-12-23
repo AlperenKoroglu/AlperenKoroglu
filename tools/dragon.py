@@ -145,7 +145,8 @@ def head_frame(p):
     return f, unit(up * np.cos(r) + side * np.sin(r)), unit(side * np.cos(r) - up * np.sin(r))
 
 
-def build(p, tongue=0.0):
+def build(p, bust=False):
+    """bust: only the neck and head, for a portrait."""
     cl = Cloud()
     sp = p["spine"]
 
@@ -234,6 +235,8 @@ def build(p, tongue=0.0):
         cl.ball(ah(6.5, 2.5, 4.5 * sd), 1.5, EYE if p["eye"] > 0.45 else LID, squash=(1.15, .9 if p["eye"] > .45 else .42, .8))
         cl.ball(ah(23, 1.6, 1.5 * sd), 0.75, LID)
 
+    if bust:
+        return cl.transform(rot_y(p["yaw"]))
     # legs
     for k, lg in enumerate(p["legs"]):
         cl.tube(lg[:3], [7.2, 5.0, 2.9], BODY, paint=lambda s, a: (BODY, 0.08 * (np.sin(s * 30 + a * 3) > .4) - .03))
