@@ -1,12 +1,13 @@
 """Packs rendered frames into a lossless animated WebP on one shared palette.
 
-The pictures are 420 pixels wide and are stored four times larger: GitHub shows them at 840, so
-every art pixel covers exactly 2 x 2 screen pixels (4 x 4 on a dense screen) and stays sharp.
+The pictures are 420 pixels wide and are stored at 840, the width GitHub shows them at, so every
+art pixel covers exactly 2 x 2 screen pixels. Storing them larger looks almost the same, but a
+browser decodes every frame of all three pictures at full size, and phones could not keep up.
 """
 import numpy as np
 from PIL import Image
 
-SCALE = 4
+SCALE = 2
 
 
 def pack(a):
